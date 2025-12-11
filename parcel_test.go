@@ -48,11 +48,7 @@ func TestAddGetDelete(t *testing.T) {
 	// get
 	gotParcel, err := store.Get(id)
 	require.NoError(t, err)
-	require.Equal(t, parcel.Number, gotParcel.Number)
-	require.Equal(t, parcel.Client, gotParcel.Client)
-	require.Equal(t, parcel.Status, gotParcel.Status)
-	require.Equal(t, parcel.Address, gotParcel.Address)
-	require.Equal(t, parcel.CreatedAt, gotParcel.CreatedAt)
+	require.Equal(t, parcel, gotParcel)
 
 	// delete
 	err = store.Delete(id)
@@ -77,16 +73,18 @@ func TestSetAddress(t *testing.T) {
 	id, err := store.Add(parcel)
 	require.NoError(t, err)
 	require.NotZero(t, id)
+	parcel.Number = id
 
 	// set address
 	newAddress := "new test address"
 	err = store.SetAddress(id, newAddress)
 	require.NoError(t, err)
+	parcel.Address = newAddress
 
 	// check
 	gotParcel, err := store.Get(id)
 	require.NoError(t, err)
-	require.Equal(t, newAddress, gotParcel.Address)
+	require.Equal(t, parcel, gotParcel)
 }
 
 // TestSetStatus проверяет обновление статуса
@@ -103,15 +101,17 @@ func TestSetStatus(t *testing.T) {
 	id, err := store.Add(parcel)
 	require.NoError(t, err)
 	require.NotZero(t, id)
+	parcel.Number = id
 
 	// set status
 	err = store.SetStatus(id, ParcelStatusSent)
 	require.NoError(t, err)
+	parcel.Status = ParcelStatusSent
 
 	// check
 	gotParcel, err := store.Get(id)
 	require.NoError(t, err)
-	require.Equal(t, ParcelStatusSent, gotParcel.Status)
+	require.Equal(t, parcel, gotParcel)
 }
 
 // TestGetByClient проверяет получение посылок по идентификатору клиента
@@ -160,10 +160,6 @@ func TestGetByClient(t *testing.T) {
 		expectedParcel, exists := parcelMap[parcel.Number]
 		require.True(t, exists, "посылка с номером %d должна быть в parcelMap", parcel.Number)
 		// убедитесь, что значения полей полученных посылок заполнены верно
-		require.Equal(t, expectedParcel.Number, parcel.Number)
-		require.Equal(t, expectedParcel.Client, parcel.Client)
-		require.Equal(t, expectedParcel.Status, parcel.Status)
-		require.Equal(t, expectedParcel.Address, parcel.Address)
-		require.Equal(t, expectedParcel.CreatedAt, parcel.CreatedAt)
+		require.Equal(t, expectedParcel, parcel)
 	}
 }
